@@ -45,6 +45,8 @@ jobs:
         run: python examples/demo/make_demo.py --capture
 
       - name: 套件门禁（3 条 cassette 一次跑完，预期 1 条失败）
+        # Windows 上默认 shell 是 pwsh，这段是 bash 语法（mkdir/cp/续行），必须显式指定
+        shell: bash
         run: |
           mkdir -p examples/demo/.out/suite
           cp examples/demo/demo.cassette.json examples/demo/.out/suite/
