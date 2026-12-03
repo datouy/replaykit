@@ -28,8 +28,22 @@ from pathlib import Path
 from typing import Any, Sequence
 
 SHA_RE = re.compile(r"\b([0-9a-f]{7,40})\b")
-FIRST_BAD_RE = re.compile(r"\b([0-9a-f]{7,40}) is the first bad commit\b")
+# 不同 git 版本/分支的两种说法都要认：
+#   * `<sha> is the first bad commit`              —— `git bisect run` 的总结
+#   * `# first bad commit: [<sha>] <subject>`      —— 交互式 bisect 的输出（新版会把 bad 加引号）
+FIRST_BAD_RE = re.compile(
+    r"(?:#\s*first\s+'?bad'?\s+commit:\s*\[(?P<quoted>[0-9a-f]{7,40})\]"
+    r"|(?P<plain>[0-9a-f]{7,40})\s+is the first bad commit)"
+)
 STEP_RE = re.compile(r"Bisecting:\s+(\d+)\s+revisions? left")
+
+
+def parse_first_bad(log: str) -> "str | None":
+    """从 bisect 输出里抠出 first bad commit（兼容两种 git 输出格式）。"""
+    match = FIRST_BAD_RE.search(log or "")
+    if not match:
+        return None
+    return match.group("quoted") or match.group("plain")
 
 JUDGE_SOURCE = r'''"""replaykit bisect 判定器（自动生成）。exit 0=good / 1=bad / 125=skip。"""
 import json
@@ -261,20 +275,16 @@ def run_bisect(
         steps = STEP_RE.findall(log)
         judged = log.count("[judge] exit=")
         result.steps = judged or len(steps)
-        match = FIRST_BAD_RE.search(log)
-        if match:
-            result.first_bad = match.group(1)
-            subject = _git(["log", "-1", "--format=%h %s", result.first_bad], target)
-            result.subject = subject.stdout.strip()
-        else:
+        sha = parse_first_bad(log)
+        if not sha:
             # 有的 git 版本只在 bisect log 里写
             blog = _git(["bisect", "log"], target).stdout
             result.log += "\n" + blog
-            match = FIRST_BAD_RE.search(blog)
-            if match:
-                result.first_bad = match.group(1)
-                subject = _git(["log", "-1", "--format=%h %s", result.first_bad], target)
-                result.subject = subject.stdout.strip()
+            sha = parse_first_bad(blog)
+        if sha:
+            result.first_bad = sha
+            subject = _git(["log", "-1", "--format=%h %s", sha], target)
+            result.subject = subject.stdout.strip()
         result.run_dir = str(work_root)
         return result
     finally:

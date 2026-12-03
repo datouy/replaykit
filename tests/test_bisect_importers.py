@@ -10,7 +10,7 @@ from pathlib import Path
 
 from support import make_cassette
 
-from replaykit.bisect import list_candidates, run_bisect
+from replaykit.bisect import list_candidates, parse_first_bad, run_bisect
 from replaykit.importers import detect, import_langfuse, import_native, import_otel
 from replaykit.importers import import_openinference, import_trace
 from replaykit.schema import E_LLM, E_TOOL
@@ -54,6 +54,20 @@ def build_repo(root: Path, good_until: int, total: int = 4) -> tuple[Path, str, 
 
 
 class BisectTest(unittest.TestCase):
+    def test_parse_first_bad_accepts_both_git_formats(self) -> None:
+        """git 的两种说法都要认：新版交互式输出会把 bad 加引号。"""
+        self.assertEqual(
+            parse_first_bad("# first bad commit: [a869d254743c] c3 (breaks the build)"),
+            "a869d254743c",
+        )
+        self.assertEqual(
+            parse_first_bad("# first 'bad' commit: [a869d254743c] c3 (breaks the build)"),
+            "a869d254743c",
+        )
+        self.assertEqual(parse_first_bad("a869d254743c is the first bad commit"), "a869d254743c")
+        self.assertIsNone(parse_first_bad("nothing to see here"))
+        self.assertIsNone(parse_first_bad(""))
+
     def test_finds_first_bad_commit(self) -> None:
         tmp = Path(tempfile.mkdtemp(prefix="replaykit-bisect-test-"))
         repo, base, expected = build_repo(tmp / "repo", good_until=2, total=4)
