@@ -27,9 +27,9 @@ dependencies = []
 replaykit = "replaykit.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/Dtou/replaykit"
-Issues = "https://github.com/Dtou/replaykit/issues"
-Changelog = "https://github.com/Dtou/replaykit/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/datouy/replaykit"
+Issues = "https://github.com/datouy/replaykit/issues"
+Changelog = "https://github.com/datouy/replaykit/blob/main/CHANGELOG.md"
 
 [tool.setuptools]
 package-dir = { "" = "src" }

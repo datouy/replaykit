@@ -13,7 +13,7 @@
 
 1. 在 <https://pypi.org/manage/account/publishing/> 添加一个 **pending publisher**：
    - PyPI project name：`agent-replaykit`
-   - Owner / Repository：`Dtou` / `replaykit`
+   - Owner / Repository：`datouy` / `replaykit`
    - Workflow name：`release.yml`
    - Environment name：`pypi`
 2. 在 GitHub 仓库 Settings → Environments 新建一个叫 `pypi` 的环境（可选加审批人）。

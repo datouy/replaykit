@@ -8,7 +8,7 @@
 <p align="center">
   <img alt="python" src="https://img.shields.io/badge/python-3.10%2B-3776AB?style=flat-square">
   <img alt="deps" src="https://img.shields.io/badge/dependencies-0-4c1?style=flat-square">
-  <a href="https://github.com/Dtou/replaykit/actions/workflows/ci.yml"><img alt="ci" src="https://github.com/Dtou/replaykit/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://github.com/datouy/replaykit/actions/workflows/ci.yml"><img alt="ci" src="https://github.com/datouy/replaykit/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="license" src="https://img.shields.io/badge/license-MIT-blue?style=flat-square">
 </p>
 
@@ -78,7 +78,7 @@ $ replaykit bisect --cassette demo.cassette.json --base v1.2 --head HEAD -- pyth
 ```bash
 pip install agent-replaykit                                # 装完命令仍叫 replaykit
 # 或者从源码：
-git clone https://github.com/Dtou/replaykit && cd replaykit && python run.py doctor
+git clone https://github.com/datouy/replaykit && cd replaykit && python run.py doctor
 
 python -m unittest discover -s tests -t .                  # 116 个测试，约 42s
 python examples/demo/make_demo.py                          # 全流程演示，不需要任何 API key
@@ -252,7 +252,7 @@ replaykit compact --in old.cassette.json --out new.cassette.json
 ## CI：GitHub Action
 
 ```yaml
-- uses: Dtou/replaykit@v1
+- uses: datouy/replaykit@v1
   with:
     suite: cassettes/
     assertions: replaykit.assertions.json
