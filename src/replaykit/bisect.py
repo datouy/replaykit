@@ -51,6 +51,15 @@ import os
 import subprocess
 import sys
 
+# 判定器会打中文；Windows 的 CI 控制台是 cp1252，直接 print 会 UnicodeEncodeError
+# 把判定器打成"未知退出码"，bisect 就报 "cannot continue"。
+# 本地是中文控制台（GBK/936）时看不出来，只有英文机器上才炸。
+for _stream in (sys.stdout, sys.stderr):
+    try:
+        _stream.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
+
 sys.path.insert(0, os.environ["REPLAYKIT_SRC"])
 
 from pathlib import Path
@@ -248,6 +257,9 @@ def run_bisect(
         os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else ""
     )
     env["PYTHONHASHSEED"] = "0"
+    # 判定器在 cp1252 控制台（英文 Windows / GitHub Actions）里也要能打中文
+    env["PYTHONIOENCODING"] = "utf-8"
+    env["PYTHONUTF8"] = "1"
 
     result = BisectResult(
         base=base, head=head, command=list(command), isolated=isolated, candidates=candidates

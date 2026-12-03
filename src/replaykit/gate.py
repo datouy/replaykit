@@ -348,7 +348,9 @@ def render_markdown(result: GateResult, title: str = "replaykit gate") -> str:
     rows = ["| 断言 | 结果 | 详情 |", "|---|---|---|"]
     for check in result.checks:
         mark = "✅" if check.ok else ("⚠️" if check.severity != "error" else "❌")
-        rows.append(f"| `{check.code}` | {mark} | {check.message.replace('|', '\\|')} |")
+        # 反斜杠不能出现在 f-string 的表达式里（Python < 3.12 直接 SyntaxError），先算好再拼
+        detail = check.message.replace("|", "\\|")
+        rows.append(f"| `{check.code}` | {mark} | {detail} |")
     parts = [
         f"## {badge} {title}",
         "",

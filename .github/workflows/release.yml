@@ -90,7 +90,12 @@ jobs:
   publish:
     name: 发布到 PyPI
     needs: build
-    if: startsWith(github.ref, 'refs/tags/v') && (github.event_name == 'push')
+    # 只有把仓库变量 PYPI_PUBLISHING 设成 enabled（Settings → Variables）才真正上传。
+    # 原因：在配好 PyPI Trusted Publishing 之前，任何 tag 都会在这里变红；
+    # 配好之后加一个变量即可开启，不需要改 workflow。步骤见 RELEASING.md。
+    if: |
+      startsWith(github.ref, 'refs/tags/v') && github.event_name == 'push'
+      && vars.PYPI_PUBLISHING == 'enabled'
     runs-on: ubuntu-latest
     environment:
       name: pypi
