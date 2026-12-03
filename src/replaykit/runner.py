@@ -30,6 +30,9 @@ SKIP_DIRS = {
     ".git", ".hg", ".svn", "__pycache__", "node_modules", ".venv", "venv",
     "dist", "build", ".mypy_cache", ".pytest_cache", ".ruff_cache", ".tox",
     "target", ".next", ".turbo",
+    # 编排层的 run 目录（agentstack）与 replaykit 自己的产物目录：复制进隔离工作区
+    # 只会得到「副本里套副本」，而且会让事件流里充满自己写出来的文件。
+    ".agentstack", ".replaykit", ".drygate",
 }
 
 # `-- python agent.py` 里那个 python 到底是谁，不该由 PATH 决定。

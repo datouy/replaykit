@@ -25,7 +25,9 @@ from replaykit.schema import load_jsonl, write_jsonl
 
 ROOT = Path(__file__).resolve().parents[1]
 DEMO_CASSETTE = ROOT / "examples" / "demo" / "demo.cassette.json"
-DEMO_EGRESS = ROOT / "examples" / "demo" / ".replaykit" / "capture-verify" / "egress.jsonl"
+# fixture 必须进仓库：之前它躺在 examples/demo/.replaykit/（被 .gitignore 掉），
+# 于是干净 clone 上这几个测试必红 —— 只有作者本机能过。
+DEMO_EGRESS = ROOT / "tests" / "fixtures" / "capture-verify" / "egress.jsonl"
 
 #: 本机回环不经过任何代理：环境里带 http_proxy 时也能稳定测
 OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
